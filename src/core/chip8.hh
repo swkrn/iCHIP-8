@@ -1,0 +1,26 @@
+#pragma once
+
+#include <stdint.h>
+#include <string>
+
+#include "memory.hh"
+#include "display.hh"
+#include "register.hh"
+
+class Chip8
+{
+    public:
+        Chip8();
+
+        void LoadRom(std::string filePath);
+        void Loop();
+
+    private:
+        uint16_t PC;
+        Memory memory;
+        Display display;
+        Register reg;
+
+        uint16_t Fetch();
+        void Execute(uint16_t instruction);
+};
