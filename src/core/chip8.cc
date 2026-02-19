@@ -1,7 +1,5 @@
 #include "chip8.hh"
 
-#include <fstream>
-#include <iostream>
 #include <stdint.h>
 
 Chip8::Chip8()
@@ -82,9 +80,6 @@ void Chip8::Execute(uint16_t instruction)
                 display.SetPixel(locX + k, locY + i, pixel);
             }
         }
-        break;
-
-    default:
         break;
     }
 }

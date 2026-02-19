@@ -2,6 +2,7 @@
 #include "const.hh"
 
 #include <string>
+#include <fstream>
 #include <iostream>
 
 void Memory::Initialize()

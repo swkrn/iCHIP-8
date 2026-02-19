@@ -1,25 +1,59 @@
 cmake_minimum_required(VERSION 3.13)
-
 project(iCHIP-8 LANGUAGES CXX)
 
+# C++ Standard
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(SOURCES
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Dependencies
+find_package(SDL2 REQUIRED)
+find_package(OpenGL REQUIRED)
+
+# ImGui
+set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/third_party/imgui)
+
+add_library(imgui STATIC
+    ${IMGUI_DIR}/imgui.cpp
+    ${IMGUI_DIR}/imgui_draw.cpp
+    ${IMGUI_DIR}/imgui_tables.cpp
+    ${IMGUI_DIR}/imgui_widgets.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_sdl2.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
+)
+
+target_include_directories(imgui PUBLIC
+    ${IMGUI_DIR}
+    ${IMGUI_DIR}/backends
+    ${SDL2_INCLUDE_DIRS}
+)
+
+target_link_libraries(imgui PUBLIC
+    ${SDL2_LIBRARIES}
+    OpenGL::GL
+)
+
+# Main executable
+add_executable(iCHIP-8
     src/main.cc
     src/core/chip8.cc
     src/core/memory.cc
     src/core/display.cc
 )
 
-add_executable(iCHIP-8 ${SOURCES})
-
-target_include_directories(iCHIP-8
-    PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/src
+target_include_directories(iCHIP-8 PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
-if (CMAKE_BUILD_TYPE STREQUAL "Debug")
-    target_compile_options(iCHIP-8 PRIVATE -gdwarf-4)
-endif()
+target_link_libraries(iCHIP-8 PRIVATE
+    imgui
+    ${SDL2_LIBRARIES}
+    OpenGL::GL
+)
+
+# Debug flags
+target_compile_options(iCHIP-8 PRIVATE
+    $<$<CONFIG:Debug>:-gdwarf-4>
+)

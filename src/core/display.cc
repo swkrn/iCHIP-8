@@ -1,8 +1,8 @@
 #include "display.hh"
 
-#include <string>
+#include <cstring>
 
-#include <const.hh>
+#include "const.hh"
 
 bool Display::GetPixel(uint8_t x, uint8_t y)
 {
