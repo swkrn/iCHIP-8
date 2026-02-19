@@ -6,15 +6,15 @@
 
 bool Display::GetPixel(uint8_t x, uint8_t y)
 {
-    return screen[y + (x * SCREEN_WIDTH)];
+    return screen[(y * SCREEN_WIDTH) + x];
 }
 
 void Display::SetPixel(uint8_t x, uint8_t y, bool value)
 {
-    screen[y + (x * SCREEN_WIDTH)] = value;
+    screen[(y * SCREEN_WIDTH) + x] = value;
 }
 
 void Display::Clear()
 {
-    memset(screen, 0, SCREEN_WIDTH * SCREEN_HEIGHT);
+    memset(screen, 0, sizeof(screen));
 }

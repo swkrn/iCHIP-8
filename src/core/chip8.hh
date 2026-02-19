@@ -13,7 +13,8 @@ class Chip8
         Chip8();
 
         void LoadRom(std::string filePath);
-        void Loop();
+        void Tick();
+        bool *GetSceenPixels();
 
     private:
         uint16_t PC;

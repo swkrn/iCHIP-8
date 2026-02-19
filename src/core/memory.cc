@@ -14,7 +14,7 @@ void Memory::Initialize()
 void Memory::CopyRomToMemory(std::string filePath)
 {
 
-    std::cout << filePath << std::endl;
+    std::cout << "Load rom: " << filePath << std::endl;
     std::ifstream file(filePath, std::ios::in | std::ios::binary);
 
     if (!file)

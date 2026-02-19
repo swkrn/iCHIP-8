@@ -1,19 +1,20 @@
 #include "core/chip8.hh"
-
-#include <iostream>
+#include "core/const.hh"
 
 #include <SDL2/SDL.h>
-#include <SDL_opengl.h>
 
 #include "imgui.h"
 #include "imgui_impl_sdl2.h"
-#include "imgui_impl_opengl3.h"
+#include "imgui_impl_sdlrenderer2.h"
+
+const int WINDOW_SCALE = 10;
+const int WINDOW_WIDTH = SCREEN_WIDTH * WINDOW_SCALE;
+const int WINDOW_HEIGHT = SCREEN_HEIGHT * WINDOW_SCALE;
 
 int main()
 {
-    // Chip8 chip8;
-    // chip8.LoadRom("roms/ibm_logo.ch8");
-    // chip8.Loop();
+    Chip8 chip8;
+    chip8.LoadRom("roms/ibm_logo.ch8");
 
     SDL_Init(SDL_INIT_VIDEO);
 
@@ -26,27 +27,30 @@ int main()
         "iCHIP-8",
         SDL_WINDOWPOS_CENTERED,
         SDL_WINDOWPOS_CENTERED,
-        800, 600,
-        SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
+        WINDOW_WIDTH, WINDOW_HEIGHT,
+        SDL_WINDOW_OPENGL
     );
 
-    SDL_GLContext gl_context = SDL_GL_CreateContext(window);
-    SDL_GL_MakeCurrent(window, gl_context);
-    SDL_GL_SetSwapInterval(1);
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
-    ImGuiIO& io = ImGui::GetIO(); (void)io;
-
     ImGui::StyleColorsDark();
 
-    ImGui_ImplSDL2_InitForOpenGL(window, gl_context);
-    ImGui_ImplOpenGL3_Init("#version 150");
+    ImGui_ImplSDL2_InitForSDLRenderer(window, renderer);
+    ImGui_ImplSDLRenderer2_Init(renderer);
+
+    bool *pixels = chip8.GetSceenPixels();
+
+    SDL_Rect squareRect;
+    squareRect.w = WINDOW_SCALE;
+    squareRect.h = WINDOW_SCALE;
 
     bool running = true;
-
     while (running)
     {
+        chip8.Tick();
+
         SDL_Event event;
         while (SDL_PollEvent(&event))
         {
@@ -55,31 +59,45 @@ int main()
                 running = false;
         }
 
-        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplSDLRenderer2_NewFrame();
         ImGui_ImplSDL2_NewFrame();
         ImGui::NewFrame();
 
-        ImGui::Begin("Hello");
-        ImGui::Text("ImGui + SDL2 works!");
-        ImGui::Button("Button");
-        char buf[20];
-        ImGui::InputText("string", buf, IM_COUNTOF(buf));
+        ImGui::Begin("Debug");
+        ImGui::Text("Test");
+        ImGui::Button("Step");
         ImGui::End();
 
         ImGui::Render();
-        glViewport(0, 0, 800, 600);
-        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
 
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-        SDL_GL_SwapWindow(window);
+        SDL_RenderClear(renderer);
+        for (int y = 0; y < SCREEN_HEIGHT; ++y)
+        {
+            for (int x = 0; x < SCREEN_WIDTH; ++x)
+            {
+                squareRect.x = x * WINDOW_SCALE;
+                squareRect.y = y * WINDOW_SCALE;
+
+                if (pixels[(y * SCREEN_WIDTH) + x])
+                {
+                    SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF); // white
+                }
+                else
+                {
+                    SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0xFF); // black
+                }
+                SDL_RenderFillRect(renderer, &squareRect);
+            }
+        }
+
+        ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), renderer);
+        SDL_RenderPresent(renderer);
     }
 
-    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplSDLRenderer2_Shutdown();
     ImGui_ImplSDL2_Shutdown();
     ImGui::DestroyContext();
-
-    SDL_GL_DeleteContext(gl_context);
+    SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();
 
