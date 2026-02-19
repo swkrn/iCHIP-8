@@ -23,3 +23,5 @@ const uint8_t FONTS[] = {
 
 const int SCREEN_WIDTH = 64;
 const int SCREEN_HEIGHT = 32;
+
+const int PROGRAM_START_ADDRESS = 0x200;

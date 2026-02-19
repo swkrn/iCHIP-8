@@ -41,6 +41,8 @@ add_executable(iCHIP-8
     src/core/chip8.cc
     src/core/memory.cc
     src/core/display.cc
+    src/core/register.cc
+    src/debug/debug.cc
 )
 
 target_include_directories(iCHIP-8 PRIVATE
@@ -54,6 +56,6 @@ target_link_libraries(iCHIP-8 PRIVATE
 )
 
 # Debug flags
-target_compile_options(iCHIP-8 PRIVATE
-    $<$<CONFIG:Debug>:-gdwarf-4>
+target_compile_definitions(iCHIP-8 PRIVATE
+     $<$<CONFIG:Debug>:DEBUG>
 )

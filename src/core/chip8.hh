@@ -10,6 +10,9 @@
 class Chip8
 {
     public:
+#if defined (DEBUG)
+        void DebugUI();
+#endif
         Chip8();
 
         void LoadRom(std::string filePath);

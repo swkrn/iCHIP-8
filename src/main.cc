@@ -49,8 +49,6 @@ int main()
     bool running = true;
     while (running)
     {
-        chip8.Tick();
-
         SDL_Event event;
         while (SDL_PollEvent(&event))
         {
@@ -64,8 +62,11 @@ int main()
         ImGui::NewFrame();
 
         ImGui::Begin("Debug");
-        ImGui::Text("Test");
-        ImGui::Button("Step");
+        chip8.DebugUI();
+        if (ImGui::Button("Step"))
+        {
+            chip8.Tick();
+        }
         ImGui::End();
 
         ImGui::Render();
