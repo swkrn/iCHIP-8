@@ -29,7 +29,7 @@ void my_audio_callback(void* userdata, Uint8* stream, int length)
 int main()
 {
     Chip8 chip8;
-    chip8.LoadRom("roms/6-keypad.ch8");
+    chip8.LoadRom("roms/3-corax+.ch8");
 
     SDL_Init(SDL_INIT_VIDEO);
     SDL_Init(SDL_INIT_AUDIO);

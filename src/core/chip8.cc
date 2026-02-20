@@ -277,7 +277,7 @@ void Chip8::Tick()
         }
 
         case 0x55:
-            for (uint8_t i = 0; i < X; ++i)
+            for (uint8_t i = 0; i <= X; ++i)
             {
                 memory.SetAt(reg.I + i, reg.V[i]);
             }
@@ -285,7 +285,7 @@ void Chip8::Tick()
             break;
 
         case 0x65:
-            for (uint8_t i = 0; i < X; ++i)
+            for (uint8_t i = 0; i <= X; ++i)
             {
                 reg.V[i] = memory.GetAt(reg.I + i);
             }
