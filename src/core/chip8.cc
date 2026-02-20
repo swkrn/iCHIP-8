@@ -24,9 +24,14 @@ bool *Chip8::GetSceenPixels()
     return display.screen;
 }
 
+uint16_t Chip8::Fetch()
+{
+    return memory.GetAt(PC) << 8 | memory.GetAt(PC + 1);
+}
+
 void Chip8::Tick()
 {
-    uint16_t instruction = memory.GetAt(PC) << 8 | memory.GetAt(PC + 1);
+    uint16_t instruction = Fetch();
     PC += 2;
 
     uint8_t X = instruction >> 8 & 0x0F;
@@ -215,6 +220,36 @@ void Chip8::Tick()
             reg.I = FONT_ADDRESS + (reg.V[X] * 5);
             break;
 
+        case 0x33:
+        {
+            uint8_t remain = reg.V[X];
+
+            uint8_t value = 0;
+            while (remain >= 100)
+            {
+                remain -= 100;
+                ++value;
+            }
+            memory.SetAt(reg.I, value);
+
+            value = 0;
+            while (remain >= 10)
+            {
+                remain -= 10;
+                ++value;
+            }
+            memory.SetAt(reg.I + 1, value);
+
+            value = 0;
+            while (remain >= 1)
+            {
+                remain -= 1;
+                ++value;
+            }
+            memory.SetAt(reg.I + 2, value);
+            break;
+        }
+
         case 0x55:
             for (uint8_t i = 0; i < X; ++i)
             {
@@ -233,4 +268,15 @@ void Chip8::Tick()
         }
     }
     }
+}
+
+void Chip8::TimerTick()
+{
+    timer.DecrementDelayValue();
+    timer.DecrementSoundValue();
+}
+
+bool Chip8::IsPlaySound()
+{
+    return timer.sound > 0;
 }

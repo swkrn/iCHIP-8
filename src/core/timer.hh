@@ -9,7 +9,6 @@ class Timer
 
         void DecrementDelayValue();
         void DecrementSoundValue();
-        bool ShouldPlaySound();
 
         uint8_t delay;
         uint8_t sound;

@@ -26,3 +26,6 @@ const int SCREEN_HEIGHT = 32;
 
 const int FONT_ADDRESS = 0x50;
 const int PROGRAM_START_ADDRESS = 0x200;
+
+const int CPU_HZ = 700;
+const int TIMER_HZ = 60;

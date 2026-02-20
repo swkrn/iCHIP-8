@@ -19,6 +19,8 @@ class Chip8
 
         void LoadRom(std::string filePath);
         void Tick();
+        void TimerTick();
+        bool IsPlaySound();
         bool *GetSceenPixels();
 
     private:
@@ -28,4 +30,6 @@ class Chip8
         Register reg;
         Stack stack;
         Timer timer;
+
+        uint16_t Fetch();
 };
