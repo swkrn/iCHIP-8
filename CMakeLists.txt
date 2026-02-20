@@ -42,6 +42,7 @@ add_executable(iCHIP-8
     src/core/memory.cc
     src/core/display.cc
     src/core/register.cc
+    src/core/stack.cc
     src/debug/debug.cc
 )
 

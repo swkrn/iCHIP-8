@@ -1,7 +1,6 @@
 #include "chip8.hh"
 
 #include <stdint.h>
-#include <cstdio>
 
 Chip8::Chip8()
 {
@@ -15,31 +14,16 @@ void Chip8::LoadRom(std::string filePath)
     memory.CopyRomToMemory(filePath);
 }
 
-void Chip8::Tick()
-{
-    uint16_t instruction = Fetch();
-
-#ifdef DEBUG
-    printf("Tick - instruction: 0x%04x\n", instruction);
-#endif
-
-    Execute(instruction);
-}
-
-uint16_t Chip8::Fetch()
-{
-    uint16_t instruction = memory.GetAt(PC) << 8 | memory.GetAt(PC + 1);
-    PC += 2;
-    return instruction;
-}
-
 bool *Chip8::GetSceenPixels()
 {
     return display.screen;
 }
 
-void Chip8::Execute(uint16_t instruction)
+void Chip8::Tick()
 {
+    uint16_t instruction = memory.GetAt(PC) << 8 | memory.GetAt(PC + 1);
+    PC += 2;
+
     uint8_t X = instruction >> 8 & 0x0F;
     uint8_t Y = instruction >> 4 & 0x0F;
     uint8_t N = instruction & 0x0F;
@@ -50,13 +34,25 @@ void Chip8::Execute(uint16_t instruction)
     {
     case 0x00E0:
         display.Clear();
-        return;
+        break;
+
+    case 0x00EE:
+        PC = stack.Pop();
+        break;
     }
 
     uint8_t cmd = instruction >> 12;
     switch (cmd)
     {
+    case 0x0:
+        break;
+
     case 0x1:
+        PC = NNN;
+        break;
+
+    case 0x2:
+        stack.Push(PC);
         PC = NNN;
         break;
 
@@ -68,11 +64,67 @@ void Chip8::Execute(uint16_t instruction)
         reg.V[X] += NN;
         break;
 
+    case 0x8:
+    {
+        uint8_t opcode = N;
+        switch (opcode)
+        {
+        case 0x0:
+            reg.V[X] = reg.V[Y];
+            break;
+
+        case 0x1:
+            reg.V[X] |= reg.V[Y];
+            break;
+
+        case 0x2:
+            reg.V[X] &= reg.V[Y];
+            break;
+
+        case 0x3:
+            reg.V[X] ^= reg.V[Y];
+            break;
+
+        case 0x4:
+            reg.V[0xF] = (reg.V[X] + reg.V[Y] > 255) ? 1 : 0;
+
+            reg.V[X] += reg.V[Y];
+            break;
+
+        case 0x5:
+            reg.V[0xF] = (reg.V[X] >= reg.V[Y]) ? 1 : 0;
+
+            reg.V[X] -= reg.V[Y];
+            break;
+
+        case 0x7:
+            reg.V[0xF] = (reg.V[X] >= reg.V[Y]) ? 1 : 0;
+
+            reg.V[X] = reg.V[Y] - reg.V[X];
+            break;
+
+        case 0x6:
+            reg.V[X] = reg.V[Y];
+            reg.V[0xF] = reg.V[X] >> 7;
+            reg.V[X] <<= 1;
+            break;
+
+        case 0xE:
+            reg.V[X] = reg.V[Y];
+            reg.V[0xF] = reg.V[X] & 0b00000001;
+            reg.V[X] >>= 1;
+            break;
+
+        }
+        break;
+    }
+
     case 0xA:
         reg.I = NNN;
         break;
 
     case 0xD:
+    {
         uint8_t locX = reg.V[X] & (SCREEN_WIDTH - 1);
         uint8_t locY = reg.V[Y] & (SCREEN_HEIGHT - 1);
         reg.V[0xF] = 0;
@@ -98,5 +150,6 @@ void Chip8::Execute(uint16_t instruction)
             }
         }
         break;
+    }
     }
 }

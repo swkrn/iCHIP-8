@@ -14,7 +14,7 @@ const int WINDOW_HEIGHT = SCREEN_HEIGHT * WINDOW_SCALE;
 int main()
 {
     Chip8 chip8;
-    chip8.LoadRom("roms/ibm_logo.ch8");
+    chip8.LoadRom("roms/3-corax+.ch8");
 
     SDL_Init(SDL_INIT_VIDEO);
 

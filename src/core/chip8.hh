@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <string>
 
+#include "core/stack.hh"
 #include "memory.hh"
 #include "display.hh"
 #include "register.hh"
@@ -24,7 +25,5 @@ class Chip8
         Memory memory;
         Display display;
         Register reg;
-
-        uint16_t Fetch();
-        void Execute(uint16_t instruction);
+        Stack stack;
 };
