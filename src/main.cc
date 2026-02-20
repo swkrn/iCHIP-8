@@ -29,7 +29,7 @@ void my_audio_callback(void* userdata, Uint8* stream, int length)
 int main()
 {
     Chip8 chip8;
-    chip8.LoadRom("roms/3-corax+.ch8");
+    chip8.LoadRom("roms/space_invaders.ch8");
 
     SDL_Init(SDL_INIT_VIDEO);
     SDL_Init(SDL_INIT_AUDIO);
@@ -71,7 +71,11 @@ int main()
     squareRect.w = WINDOW_SCALE;
     squareRect.h = WINDOW_SCALE;
 
-    bool ticking = false;
+    bool ticking = true;
+#if defined (DEBUG)
+    ticking = false;
+#endif
+
     uint32_t lastCpuTime = SDL_GetTicks();
     uint32_t lastTimerTime = SDL_GetTicks();
 

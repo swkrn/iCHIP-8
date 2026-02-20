@@ -237,9 +237,19 @@ void Chip8::Tick()
             break;
 
         case 0x0A:
-            // waitKeydown = true;
-            // while (waitKeydown);
-            // reg.V[X] = (uint8_t)currentKeydownCode;
+            // while (true)
+            // {
+            //     uint8_t pressedKey;
+            //     for (uint8_t key = 0; key < 16; ++key)
+            //     {
+            //         if (keyboard[key])
+            //         {
+            //             pressedKey = keyboard[key];
+            //             break;
+            //         }
+            //     }
+            //     reg.V[X] = pressedKey;
+            // }
             break;
 
         case 0x29:
