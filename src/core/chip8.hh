@@ -4,6 +4,7 @@
 #include <string>
 
 #include "core/stack.hh"
+#include "core/timer.hh"
 #include "memory.hh"
 #include "display.hh"
 #include "register.hh"
@@ -26,4 +27,5 @@ class Chip8
         Display display;
         Register reg;
         Stack stack;
+        Timer timer;
 };

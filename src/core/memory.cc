@@ -1,6 +1,7 @@
 #include "memory.hh"
 #include "const.hh"
 
+#include <cstdint>
 #include <string>
 #include <fstream>
 #include <iostream>
@@ -8,7 +9,7 @@
 void Memory::Initialize()
 {
     memset(ram, 0, sizeof(ram));
-    memcpy(&ram[0x50], FONTS, sizeof(FONTS));
+    memcpy(&ram[FONT_ADDRESS], FONTS, sizeof(FONTS));
 }
 
 void Memory::CopyRomToMemory(std::string filePath)
@@ -29,7 +30,12 @@ void Memory::CopyRomToMemory(std::string filePath)
     file.read((char *)&ram[0x200], fileSize);
 }
 
- uint8_t Memory::GetAt(uint16_t address)
- {
-    return ram[address];
- }
+uint8_t Memory::GetAt(uint16_t address) const
+{
+return ram[address];
+}
+
+void Memory::SetAt(uint16_t address, uint8_t value)
+{
+    ram[address] = value;
+}

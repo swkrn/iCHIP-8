@@ -4,12 +4,13 @@
 
 class Timer
 {
-    void DecrementDelayValue();
-    void DecrementSoundValue();
+    public:
+        Timer();
 
-    bool ShouldPlaySound();
+        void DecrementDelayValue();
+        void DecrementSoundValue();
+        bool ShouldPlaySound();
 
-    private:
         uint8_t delay;
         uint8_t sound;
 };

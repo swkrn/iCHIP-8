@@ -1,5 +1,8 @@
 #include "chip8.hh"
+#include "core/const.hh"
 
+#include <cstdint>
+#include <cstdlib>
 #include <stdint.h>
 
 Chip8::Chip8()
@@ -7,6 +10,8 @@ Chip8::Chip8()
     memory.Initialize();
     display.Clear();
     PC = PROGRAM_START_ADDRESS;
+
+    srand(time(0));
 }
 
 void Chip8::LoadRom(std::string filePath)
@@ -54,6 +59,34 @@ void Chip8::Tick()
     case 0x2:
         stack.Push(PC);
         PC = NNN;
+        break;
+
+    case 0x3:
+        if (reg.V[X] == NN)
+        {
+            PC += 2;
+        }
+        break;
+
+    case 0x4:
+        if (reg.V[X] != NN)
+        {
+            PC += 2;
+        }
+        break;
+
+    case 0x5:
+        if (reg.V[X] == reg.V[Y])
+        {
+            PC += 2;
+        }
+        break;
+
+    case 0x9:
+        if (reg.V[X] != reg.V[Y])
+        {
+            PC += 2;
+        }
         break;
 
     case 0x6:
@@ -104,23 +137,28 @@ void Chip8::Tick()
             break;
 
         case 0x6:
-            reg.V[X] = reg.V[Y];
-            reg.V[0xF] = reg.V[X] >> 7;
-            reg.V[X] <<= 1;
+            reg.V[0xF] = reg.V[Y] & 0b00000001;
+            reg.V[X] = reg.V[Y] >> 1;
             break;
 
         case 0xE:
-            reg.V[X] = reg.V[Y];
-            reg.V[0xF] = reg.V[X] & 0b00000001;
-            reg.V[X] >>= 1;
+            reg.V[0xF] = reg.V[Y] >> 7;
+            reg.V[X] = reg.V[Y] << 1;
             break;
-
         }
         break;
     }
 
     case 0xA:
         reg.I = NNN;
+        break;
+
+    case 0xB:
+        PC = NNN + reg.V[0];
+        break;
+
+    case 0xC:
+        reg.V[X] = (rand() % UINT8_MAX) & NN;
         break;
 
     case 0xD:
@@ -150,6 +188,49 @@ void Chip8::Tick()
             }
         }
         break;
+    }
+
+    case 0xF:
+    {
+        uint8_t type = NN;
+        switch (type)
+        {
+        case 0x07:
+            reg.V[X] = timer.delay;
+            break;
+
+        case 0x15:
+            timer.delay = reg.V[X];
+            break;
+
+        case 0x18:
+            timer.sound = reg.V[X];
+            break;
+
+        case 0x1E:
+            reg.I += reg.V[X];
+            break;
+
+        case 0x29:
+            reg.I = FONT_ADDRESS + (reg.V[X] * 5);
+            break;
+
+        case 0x55:
+            for (uint8_t i = 0; i < X; ++i)
+            {
+                memory.SetAt(reg.I + i, reg.V[i]);
+            }
+            // reg.I += X + 1;
+            break;
+
+        case 0x65:
+            for (uint8_t i = 0; i < X; ++i)
+            {
+                reg.V[i] = memory.GetAt(reg.I + i);
+            }
+            // reg.I += X + 1;
+            break;
+        }
     }
     }
 }
