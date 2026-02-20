@@ -12,9 +12,11 @@
 class Chip8
 {
     public:
+
 #if defined (DEBUG)
-        void DebugUI();
+        void Debug_UI();
 #endif
+
         Chip8();
 
         void LoadRom(std::string filePath);
@@ -22,6 +24,8 @@ class Chip8
         void TimerTick();
         bool IsPlaySound();
         bool *GetSceenPixels();
+
+        bool keyboard[16] = { false };
 
     private:
         uint16_t PC;

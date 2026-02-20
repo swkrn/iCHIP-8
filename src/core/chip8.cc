@@ -195,6 +195,26 @@ void Chip8::Tick()
         break;
     }
 
+    case 0xE:
+    {
+        uint8_t type = NN;
+        switch (type)
+        {
+        case 0x9E:
+            if (keyboard[reg.V[X]])
+            {
+                PC += 2;
+            }
+            break;
+        case 0xA1:
+            if (!keyboard[reg.V[X]])
+            {
+                PC += 2;
+            }
+            break;
+        }
+    }
+
     case 0xF:
     {
         uint8_t type = NN;
@@ -214,6 +234,12 @@ void Chip8::Tick()
 
         case 0x1E:
             reg.I += reg.V[X];
+            break;
+
+        case 0x0A:
+            // waitKeydown = true;
+            // while (waitKeydown);
+            // reg.V[X] = (uint8_t)currentKeydownCode;
             break;
 
         case 0x29:

@@ -3,13 +3,15 @@
 
 #include <SDL2/SDL.h>
 #include <SDL_audio.h>
+#include <SDL_events.h>
+#include <SDL_scancode.h>
 #include <SDL_timer.h>
 
 #include "imgui.h"
 #include "imgui_impl_sdl2.h"
 #include "imgui_impl_sdlrenderer2.h"
 
-const int WINDOW_SCALE = 10;
+const int WINDOW_SCALE = 15;
 const int WINDOW_WIDTH = SCREEN_WIDTH * WINDOW_SCALE;
 const int WINDOW_HEIGHT = SCREEN_HEIGHT * WINDOW_SCALE;
 
@@ -27,7 +29,7 @@ void my_audio_callback(void* userdata, Uint8* stream, int length)
 int main()
 {
     Chip8 chip8;
-    chip8.LoadRom("roms/space_invaders.ch8");
+    chip8.LoadRom("roms/6-keypad.ch8");
 
     SDL_Init(SDL_INIT_VIDEO);
     SDL_Init(SDL_INIT_AUDIO);
@@ -80,8 +82,76 @@ int main()
         while (SDL_PollEvent(&event))
         {
             ImGui_ImplSDL2_ProcessEvent(&event);
-            if (event.type == SDL_QUIT)
+
+            switch (event.type)
+            {
+            case SDL_QUIT:
                 running = false;
+                break;
+
+            case SDL_KEYDOWN:
+            case SDL_KEYUP:
+            {
+                bool pressed = (event.type == SDL_KEYDOWN);
+                switch (event.key.keysym.scancode)
+                {
+                    case SDL_SCANCODE_1:
+                        chip8.keyboard[0x1] = pressed;
+                        break;
+                    case SDL_SCANCODE_2:
+                        chip8.keyboard[0x2] = pressed;
+                        break;
+                    case SDL_SCANCODE_3:
+                        chip8.keyboard[0x3] = pressed;
+                        break;
+                    case SDL_SCANCODE_4:
+                        chip8.keyboard[0xC] = pressed;
+                        break;
+
+                    case SDL_SCANCODE_Q:
+                        chip8.keyboard[0x4] = pressed;
+                        break;
+                    case SDL_SCANCODE_W:
+                        chip8.keyboard[0x5] = pressed;
+                        break;
+                    case SDL_SCANCODE_E:
+                        chip8.keyboard[0x6] = pressed;
+                        break;
+                    case SDL_SCANCODE_R:
+                        chip8.keyboard[0xD] = pressed;
+                        break;
+
+                    case SDL_SCANCODE_A:
+                        chip8.keyboard[0x7] = pressed;
+                        break;
+                    case SDL_SCANCODE_S:
+                        chip8.keyboard[0x8] = pressed;
+                        break;
+                    case SDL_SCANCODE_D:
+                        chip8.keyboard[0x9] = pressed;
+                        break;
+                    case SDL_SCANCODE_F:
+                        chip8.keyboard[0xE] = pressed;
+                        break;
+
+                    case SDL_SCANCODE_Z:
+                        chip8.keyboard[0xA] = pressed;
+                        break;
+                    case SDL_SCANCODE_X:
+                        chip8.keyboard[0x0] = pressed;
+                        break;
+                    case SDL_SCANCODE_C:
+                        chip8.keyboard[0xB] = pressed;
+                        break;
+                    case SDL_SCANCODE_V:
+                        chip8.keyboard[0xF] = pressed;
+                        break;
+
+                    default:
+                        break;
+                }
+            }
+            }
         }
 
         uint32_t now = SDL_GetTicks();
@@ -105,8 +175,8 @@ int main()
         ImGui_ImplSDL2_NewFrame();
         ImGui::NewFrame();
 
+#if defined (DEBUG)
         ImGui::Begin("Debug");
-        chip8.DebugUI();
         if (ImGui::Button((ticking) ? "Stop" : "Resume"))
         {
             ticking = !ticking;
@@ -119,6 +189,9 @@ int main()
             }
         }
         ImGui::End();
+
+        chip8.Debug_UI();
+#endif
 
         ImGui::Render();
 
