@@ -142,7 +142,7 @@ void Chip8::Tick()
             break;
 
         case 0x7:
-            reg.V[0xF] = (reg.V[X] >= reg.V[Y]) ? 1 : 0;
+            reg.V[0xF] = (reg.V[Y] >= reg.V[X]) ? 1 : 0;
 
             reg.V[X] = reg.V[Y] - reg.V[X];
             break;
@@ -169,7 +169,7 @@ void Chip8::Tick()
         break;
 
     case 0xC:
-        reg.V[X] = (rand() % UINT8_MAX) & NN;
+        reg.V[X] = rand() & NN;
         break;
 
     case 0xD:
@@ -219,6 +219,7 @@ void Chip8::Tick()
             }
             break;
         }
+        break;
     }
 
     case 0xF:
