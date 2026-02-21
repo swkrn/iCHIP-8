@@ -20,7 +20,7 @@ class Chip8
         void Tick();
         void TimerTick();
         bool IsPlaySound() const;
-        bool *GetSceenPixels();
+        bool *GetScreenPixels();
 
         bool keyboard[16] = { false };
 
@@ -36,7 +36,7 @@ class Chip8
         Timer timer;
 
         bool waitForKey = false;
-        uint8_t waitingRegister;
+        uint8_t waitingRegister = 0x00;
 
         uint16_t Fetch();
         void Initialize();

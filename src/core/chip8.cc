@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <cstdlib>
 #include <stdint.h>
-#include <sys/wait.h>
 
 void Chip8::Initialize()
 {
@@ -21,7 +20,7 @@ void Chip8::LoadRom(std::string filePath)
     memory.CopyRomToMemory(filePath);
 }
 
-bool *Chip8::GetSceenPixels()
+bool *Chip8::GetScreenPixels()
 {
     return display.screen;
 }
@@ -149,13 +148,21 @@ void Chip8::Tick()
             break;
 
         case 0x6:
-            reg.V[0xF] = reg.V[Y] & 0b00000001;
-            reg.V[X] = reg.V[Y] >> 1;
+            reg.V[0xF] = reg.V[X] & 0b00000001;
+            reg.V[X] = reg.V[X] >> 1;
+
+            // TODO: configurable
+            // reg.V[0xF] = reg.V[Y] & 0b00000001;
+            // reg.V[X] = reg.V[Y] >> 1;
             break;
 
         case 0xE:
-            reg.V[0xF] = reg.V[Y] >> 7;
-            reg.V[X] = reg.V[Y] << 1;
+            reg.V[0xF] = reg.V[X] >> 7;
+            reg.V[X] = reg.V[X] << 1;
+
+            // TODO: configurable
+            // reg.V[0xF] = reg.V[Y] >> 7;
+            // reg.V[X] = reg.V[Y] << 1;
             break;
         }
         break;

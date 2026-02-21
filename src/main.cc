@@ -62,7 +62,7 @@ void my_audio_callback(void* userdata, Uint8* stream, int length)
 int main()
 {
     Chip8 chip8;
-    chip8.LoadRom("roms/space_invaders.ch8");
+    chip8.LoadRom("roms/br8kout.ch8");
 
     SDL_Init(SDL_INIT_VIDEO);
     SDL_Init(SDL_INIT_AUDIO);
@@ -99,7 +99,7 @@ int main()
     ImGui_ImplSDL2_InitForSDLRenderer(window, renderer);
     ImGui_ImplSDLRenderer2_Init(renderer);
 
-    bool *pixels = chip8.GetSceenPixels();
+    bool *pixels = chip8.GetScreenPixels();
 
     SDL_Rect squareRect;
     squareRect.w = WINDOW_SCALE;
