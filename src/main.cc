@@ -42,13 +42,21 @@ const uint8_t keymaps[] =
 
 void my_audio_callback(void* userdata, Uint8* stream, int length)
 {
-	Sint16* samples = (Sint16*) stream;
-	int sample_count = length / sizeof(Sint16);
+    Sint16* samples = (Sint16*)stream;
+    int sample_count = length / sizeof(Sint16);
 
-	for (int i = 0; i < sample_count; ++i)
-	{
-		samples[i] = rand() % 30000; // white noise
-	}
+    static double phase = 0.0;
+    const double frequency = 440.0;
+    const double sample_rate = 44100.0;
+    const Sint16 amplitude = 10000;
+
+    for (int i = 0; i < sample_count; ++i)
+    {
+        samples[i] = (Sint16)(amplitude * sin(phase));
+        phase += 2.0 * M_PI * frequency / sample_rate;
+        if (phase >= 2.0 * M_PI)
+            phase -= 2.0 * M_PI;
+    }
 }
 
 int main()
@@ -60,13 +68,14 @@ int main()
     SDL_Init(SDL_INIT_AUDIO);
 
 
- //    SDL_AudioSpec spec = {0};
-	// spec.freq = 44100;
-	// spec.format = AUDIO_S16SYS;
-	// spec.channels = 1;
-	// spec.samples = 4096;
-	// spec.callback = my_audio_callback;
-	// SDL_AudioDeviceID device_id = SDL_OpenAudioDevice(NULL, 0, &spec, NULL, 0);
+    SDL_AudioSpec spec = {0};
+	spec.freq = 44100;
+	spec.format = AUDIO_S16SYS;
+	spec.channels = 1;
+	spec.samples = 4096;
+	spec.callback = my_audio_callback;
+	SDL_AudioDeviceID device_id = SDL_OpenAudioDevice(NULL, 0, &spec, NULL, 0);
+
 
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, 0);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
@@ -150,7 +159,7 @@ int main()
             }
         }
 
-        // SDL_PauseAudioDevice(device_id, chip8.IsPlaySound() ? 0 : 1);
+        SDL_PauseAudioDevice(device_id, chip8.IsPlaySound() ? 0 : 1);
 
         ImGui_ImplSDLRenderer2_NewFrame();
         ImGui_ImplSDL2_NewFrame();

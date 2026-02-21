@@ -16,9 +16,6 @@ class Chip8
 #if defined (DEBUG)
         void Debug_UI();
 #endif
-
-        Chip8();
-
         void LoadRom(std::string filePath);
         void Tick();
         void TimerTick();
@@ -42,4 +39,5 @@ class Chip8
         uint8_t waitingRegister;
 
         uint16_t Fetch();
+        void Initialize();
 };

@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include <sys/wait.h>
 
-Chip8::Chip8()
+void Chip8::Initialize()
 {
     memory.Initialize();
     display.Clear();
@@ -17,6 +17,7 @@ Chip8::Chip8()
 
 void Chip8::LoadRom(std::string filePath)
 {
+    Initialize();
     memory.CopyRomToMemory(filePath);
 }
 
