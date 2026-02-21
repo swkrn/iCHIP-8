@@ -22,10 +22,13 @@ class Chip8
         void LoadRom(std::string filePath);
         void Tick();
         void TimerTick();
-        bool IsPlaySound();
+        bool IsPlaySound() const;
         bool *GetSceenPixels();
 
         bool keyboard[16] = { false };
+
+        bool IsWaitForKey() const;
+        void UnwaitForKey(uint8_t keycode);
 
     private:
         uint16_t PC;
@@ -34,6 +37,9 @@ class Chip8
         Register reg;
         Stack stack;
         Timer timer;
+
+        bool waitForKey = false;
+        uint8_t waitingRegister;
 
         uint16_t Fetch();
 };

@@ -15,6 +15,31 @@ const int WINDOW_SCALE = 15;
 const int WINDOW_WIDTH = SCREEN_WIDTH * WINDOW_SCALE;
 const int WINDOW_HEIGHT = SCREEN_HEIGHT * WINDOW_SCALE;
 
+const int FPS = 60;
+
+const uint8_t keymaps[] =
+{
+    [SDL_SCANCODE_1] = 0x1,
+    [SDL_SCANCODE_2] = 0x2,
+    [SDL_SCANCODE_3] = 0x3,
+    [SDL_SCANCODE_4] = 0xC,
+
+    [SDL_SCANCODE_Q] = 0x4,
+    [SDL_SCANCODE_W] = 0x5,
+    [SDL_SCANCODE_E] = 0x6,
+    [SDL_SCANCODE_R] = 0xD,
+
+    [SDL_SCANCODE_A] = 0x7,
+    [SDL_SCANCODE_S] = 0x8,
+    [SDL_SCANCODE_D] = 0x9,
+    [SDL_SCANCODE_F] = 0xE,
+
+    [SDL_SCANCODE_Z] = 0xA,
+    [SDL_SCANCODE_X] = 0x0,
+    [SDL_SCANCODE_C] = 0xB,
+    [SDL_SCANCODE_V] = 0xF,
+};
+
 void my_audio_callback(void* userdata, Uint8* stream, int length)
 {
 	Sint16* samples = (Sint16*) stream;
@@ -78,6 +103,7 @@ int main()
 
     uint32_t lastCpuTime = SDL_GetTicks();
     uint32_t lastTimerTime = SDL_GetTicks();
+    uint32_t lastFpsTime = SDL_GetTicks();
 
     bool running = true;
     while (running)
@@ -94,66 +120,17 @@ int main()
                 break;
 
             case SDL_KEYDOWN:
+                if (chip8.IsWaitForKey())
+                {
+                    SDL_Scancode scancode = event.key.keysym.scancode;
+                    chip8.UnwaitForKey(keymaps[scancode]);
+                }
             case SDL_KEYUP:
             {
+                SDL_Scancode scancode = event.key.keysym.scancode;
                 bool pressed = (event.type == SDL_KEYDOWN);
-                switch (event.key.keysym.scancode)
-                {
-                    case SDL_SCANCODE_1:
-                        chip8.keyboard[0x1] = pressed;
-                        break;
-                    case SDL_SCANCODE_2:
-                        chip8.keyboard[0x2] = pressed;
-                        break;
-                    case SDL_SCANCODE_3:
-                        chip8.keyboard[0x3] = pressed;
-                        break;
-                    case SDL_SCANCODE_4:
-                        chip8.keyboard[0xC] = pressed;
-                        break;
 
-                    case SDL_SCANCODE_Q:
-                        chip8.keyboard[0x4] = pressed;
-                        break;
-                    case SDL_SCANCODE_W:
-                        chip8.keyboard[0x5] = pressed;
-                        break;
-                    case SDL_SCANCODE_E:
-                        chip8.keyboard[0x6] = pressed;
-                        break;
-                    case SDL_SCANCODE_R:
-                        chip8.keyboard[0xD] = pressed;
-                        break;
-
-                    case SDL_SCANCODE_A:
-                        chip8.keyboard[0x7] = pressed;
-                        break;
-                    case SDL_SCANCODE_S:
-                        chip8.keyboard[0x8] = pressed;
-                        break;
-                    case SDL_SCANCODE_D:
-                        chip8.keyboard[0x9] = pressed;
-                        break;
-                    case SDL_SCANCODE_F:
-                        chip8.keyboard[0xE] = pressed;
-                        break;
-
-                    case SDL_SCANCODE_Z:
-                        chip8.keyboard[0xA] = pressed;
-                        break;
-                    case SDL_SCANCODE_X:
-                        chip8.keyboard[0x0] = pressed;
-                        break;
-                    case SDL_SCANCODE_C:
-                        chip8.keyboard[0xB] = pressed;
-                        break;
-                    case SDL_SCANCODE_V:
-                        chip8.keyboard[0xF] = pressed;
-                        break;
-
-                    default:
-                        break;
-                }
+                chip8.keyboard[keymaps[scancode]] = pressed;
             }
             }
         }
@@ -163,13 +140,13 @@ int main()
         {
             if ((now - lastCpuTime) > (1000 / CPU_HZ))
             {
-                chip8.Tick();
                 lastCpuTime = now;
+                chip8.Tick();
             }
             if ((now - lastTimerTime) > (1000 / TIMER_HZ))
             {
-                chip8.TimerTick();
                 lastTimerTime = now;
+                chip8.TimerTick();
             }
         }
 
@@ -199,28 +176,33 @@ int main()
 
         ImGui::Render();
 
-        SDL_RenderClear(renderer);
-        for (int y = 0; y < SCREEN_HEIGHT; ++y)
+        if ((now - lastFpsTime) > (1000 / FPS))
         {
-            for (int x = 0; x < SCREEN_WIDTH; ++x)
+            lastFpsTime = now;
+
+            SDL_RenderClear(renderer);
+            for (int y = 0; y < SCREEN_HEIGHT; ++y)
             {
-                squareRect.x = x * WINDOW_SCALE;
-                squareRect.y = y * WINDOW_SCALE;
+                for (int x = 0; x < SCREEN_WIDTH; ++x)
+                {
+                    squareRect.x = x * WINDOW_SCALE;
+                    squareRect.y = y * WINDOW_SCALE;
 
-                if (pixels[(y * SCREEN_WIDTH) + x])
-                {
-                    SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF); // white
+                    if (pixels[(y * SCREEN_WIDTH) + x])
+                    {
+                        SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF); // white
+                    }
+                    else
+                    {
+                        SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0xFF); // black
+                    }
+                    SDL_RenderFillRect(renderer, &squareRect);
                 }
-                else
-                {
-                    SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0xFF); // black
-                }
-                SDL_RenderFillRect(renderer, &squareRect);
             }
-        }
 
-        ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), renderer);
-        SDL_RenderPresent(renderer);
+            ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), renderer);
+            SDL_RenderPresent(renderer);
+        }
     }
 
     ImGui_ImplSDLRenderer2_Shutdown();

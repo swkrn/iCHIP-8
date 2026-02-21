@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <stdint.h>
+#include <sys/wait.h>
 
 Chip8::Chip8()
 {
@@ -31,6 +32,11 @@ uint16_t Chip8::Fetch()
 
 void Chip8::Tick()
 {
+    if (waitForKey)
+    {
+        return;
+    }
+
     uint16_t instruction = Fetch();
     PC += 2;
 
@@ -237,19 +243,8 @@ void Chip8::Tick()
             break;
 
         case 0x0A:
-            // while (true)
-            // {
-            //     uint8_t pressedKey;
-            //     for (uint8_t key = 0; key < 16; ++key)
-            //     {
-            //         if (keyboard[key])
-            //         {
-            //             pressedKey = keyboard[key];
-            //             break;
-            //         }
-            //     }
-            //     reg.V[X] = pressedKey;
-            // }
+            waitForKey = true;
+            waitingRegister = X;
             break;
 
         case 0x29:
@@ -306,13 +301,24 @@ void Chip8::Tick()
     }
 }
 
+bool Chip8::IsWaitForKey() const
+{
+    return waitForKey;
+}
+
+void Chip8::UnwaitForKey(uint8_t keycode)
+{
+    reg.V[waitingRegister] = keycode;
+    waitForKey = false;
+}
+
 void Chip8::TimerTick()
 {
     timer.DecrementDelayValue();
     timer.DecrementSoundValue();
 }
 
-bool Chip8::IsPlaySound()
+bool Chip8::IsPlaySound() const
 {
     return timer.sound > 0;
 }
