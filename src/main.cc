@@ -6,10 +6,15 @@
 #include <SDL_events.h>
 #include <SDL_scancode.h>
 #include <SDL_timer.h>
+#include <wx/wx.h>
 
 #include "imgui.h"
 #include "imgui_impl_sdl2.h"
 #include "imgui_impl_sdlrenderer2.h"
+
+#include "ui/ichip8.hh"
+
+wxIMPLEMENT_APP(ICHIP8);
 
 const int WINDOW_SCALE = 15;
 const int WINDOW_WIDTH = SCREEN_WIDTH * WINDOW_SCALE;
@@ -59,8 +64,15 @@ void my_audio_callback(void* userdata, Uint8* stream, int length)
     }
 }
 
-int main()
+int not_used(int argc, char** argv)
 {
+    // wxEntryStart(argc, argv);
+    // wxTheApp->CallOnInit();
+    // wxTheApp->OnRun();
+    // wxTheApp->OnExit();
+    // wxEntryCleanup();
+    // return 0;
+
     Chip8 chip8;
     chip8.LoadRom("roms/br8kout.ch8");
 

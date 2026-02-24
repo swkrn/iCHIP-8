@@ -11,6 +11,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Dependencies
 find_package(SDL2 REQUIRED)
 find_package(OpenGL REQUIRED)
+find_package(wxWidgets REQUIRED COMPONENTS core base)
+
+include(${wxWidgets_USE_FILE})
 
 # ImGui
 set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/third_party/imgui)
@@ -45,6 +48,9 @@ add_executable(iCHIP-8
     src/core/stack.cc
     src/core/timer.cc
     $<$<CONFIG:Debug>:src/debug/debug.cc>
+    src/ui/ichip8.cc
+    src/ui/sdl_panel.cc
+    src/ui/keyboard.cc
 )
 
 target_include_directories(iCHIP-8 PRIVATE
@@ -55,6 +61,7 @@ target_link_libraries(iCHIP-8 PRIVATE
     imgui
     ${SDL2_LIBRARIES}
     OpenGL::GL
+    ${wxWidgets_LIBRARIES}
 )
 
 # Debug flags
