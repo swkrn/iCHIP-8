@@ -1,9 +1,10 @@
 #include "chip8.hh"
-#include "core/const.hh"
+#include "const.hh"
 
 #include <cstdint>
 #include <cstdlib>
 #include <stdint.h>
+#include <thread>
 
 void Chip8::Initialize()
 {
@@ -18,6 +19,52 @@ void Chip8::LoadRom(std::string filePath)
 {
     Initialize();
     memory.CopyRomToMemory(filePath);
+}
+
+void Chip8::LoadRomBytes(uint8_t *rom, size_t size)
+{
+    Initialize();
+    memory.CopyRomBytesToMemory(rom, size);
+}
+
+void Chip8::Start()
+{
+    if (running)
+    {
+        return;
+    }
+    running = true;
+
+    tickWorker = std::thread([this]() {
+        while (running)
+        {
+            this->Tick();
+             std::this_thread::sleep_for(std::chrono::microseconds(1000000 / CPU_HZ));
+        }
+    });
+
+    timerTickWorker = std::thread([this]() {
+        while (running)
+        {
+            this->TimerTick();
+            std::this_thread::sleep_for(std::chrono::microseconds(1000000 / TIMER_HZ));
+        }
+    });
+}
+
+void Chip8::Stop()
+{
+    running = false;
+
+    if (tickWorker.joinable())
+    {
+        tickWorker.join();
+    }
+
+    if (timerTickWorker.joinable())
+    {
+        timerTickWorker.join();
+    }
 }
 
 bool *Chip8::GetScreenPixels()

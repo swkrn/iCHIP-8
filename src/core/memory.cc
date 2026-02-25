@@ -2,6 +2,7 @@
 #include "const.hh"
 
 #include <cstdint>
+#include <cstring>
 #include <string>
 #include <fstream>
 #include <iostream>
@@ -28,6 +29,11 @@ void Memory::CopyRomToMemory(std::string filePath)
     file.seekg(0, std::ios::beg);
 
     file.read((char *)&ram[0x200], fileSize);
+}
+
+void Memory:: CopyRomBytesToMemory(std::uint8_t *rom, size_t size)
+{
+    memcpy(&ram[0x200], rom, size);
 }
 
 uint8_t Memory::GetAt(uint16_t address) const

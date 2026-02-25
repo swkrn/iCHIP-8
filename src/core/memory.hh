@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <string>
 #include <stdint.h>
 
@@ -17,6 +19,7 @@ class Memory
 
         void Initialize();
         void CopyRomToMemory(std::string filePath);
+        void CopyRomBytesToMemory(std::uint8_t *rom, size_t size);
         uint8_t GetAt(uint16_t address) const;
         void SetAt(uint16_t address, uint8_t value);
 

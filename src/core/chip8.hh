@@ -1,10 +1,14 @@
 #pragma once
 
+#include <cstddef>
 #include <stdint.h>
 #include <string>
+#include <thread>
+#include <atomic>
 
-#include "core/stack.hh"
-#include "core/timer.hh"
+
+#include "stack.hh"
+#include "timer.hh"
 #include "memory.hh"
 #include "display.hh"
 #include "register.hh"
@@ -17,6 +21,11 @@ class Chip8
         void Debug_UI();
 #endif
         void LoadRom(std::string filePath);
+        void LoadRomBytes(uint8_t *rom, size_t size);
+
+        void Start();
+        void Stop();
+
         void Tick();
         void TimerTick();
         bool IsPlaySound() const;
@@ -37,6 +46,10 @@ class Chip8
 
         bool waitForKey = false;
         uint8_t waitingRegister = 0x00;
+
+        std::thread tickWorker;
+        std::thread timerTickWorker;
+        std::atomic<bool> running{false};
 
         uint16_t Fetch();
         void Initialize();
