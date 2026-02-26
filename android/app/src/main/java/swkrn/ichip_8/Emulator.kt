@@ -17,7 +17,6 @@ object Emulator {
     external fun stop()
 
     external fun isPlaySound(): Boolean
-    external fun setKeyboard(keycode: Int, pressed: Boolean)
+    external fun setKeyboard(keycode: Byte, pressed: Boolean)
     external fun getFrameBuffer(): ByteBuffer
-
 }

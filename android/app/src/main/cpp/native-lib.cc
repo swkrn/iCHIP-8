@@ -74,7 +74,7 @@ JNIEXPORT void JNICALL
 Java_swkrn_ichip_18_Emulator_setKeyboard(
         JNIEnv *env,
         jobject,
-        jint keycode,
+        jbyte keycode,
         jboolean pressed
 ) {
     if (!chip8)
