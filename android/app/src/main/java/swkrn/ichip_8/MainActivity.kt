@@ -12,6 +12,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import swkrn.ichip_8.composables.Chip8Keyboard
 import swkrn.ichip_8.composables.Chip8Screen
+import swkrn.ichip_8.composables.RomSelector
 import swkrn.ichip_8.ui.theme.ICHIP8Theme
 
 class MainActivity : ComponentActivity() {
@@ -19,12 +20,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         Emulator.createEmulator()
-        Emulator.loadRomBytes(
-            baseContext.assets
-                .open("br8kout.ch8")
-                .readBytes()
-        )
-        Emulator.start()
 
         enableEdgeToEdge()
         setContent {
@@ -38,6 +33,11 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier
                                 .padding(contentPadding)
                         )
+                        RomSelector(onRomLoaded = {
+                            Emulator.stop()
+                            Emulator.loadRomBytes(it)
+                            Emulator.start()
+                        })
                         Chip8Keyboard(
                             onKeyDown = { Emulator.setKeyboard(it, true) },
                             onKeyUp = { Emulator.setKeyboard(it, false) },
