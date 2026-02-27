@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -14,15 +15,26 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.delay
 import swkrn.ichip_8.Emulator
+import swkrn.ichip_8.utils.Beeper
 
 @Composable
 fun Chip8Screen(modifier: Modifier) {
     var tick by remember { mutableIntStateOf(0) }
+    var isPlayingSound by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         while (true) {
             delay(1000 / 60)
+            isPlayingSound = Emulator.isPlaySound()
             tick++
+        }
+    }
+
+    LaunchedEffect(isPlayingSound) {
+        if (isPlayingSound) {
+            Beeper.start()
+        } else {
+            Beeper.stop()
         }
     }
 
@@ -31,6 +43,12 @@ fun Chip8Screen(modifier: Modifier) {
             .aspectRatio((Emulator.SCREEN_WIDTH / Emulator.SCREEN_HEIGHT).toFloat())
     ) {
         tick
+
+        when (Emulator.isPlaySound()) {
+            true -> Beeper.start()
+            false -> Beeper.stop()
+        }
+
         val frameBuffer = Emulator.getFrameBuffer()
 
         val width = size.width
